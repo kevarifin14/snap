@@ -1,15 +1,12 @@
 APP := build/Snap.app
 
-# Apple Development identity on Winstain.
-override SIGN_ID := A204907BEC17B7A8707D0A3257B34DE48769AAA8
+override SIGN := $(HOME)/code/steward/jobs/ios-build/run
 override SIGN_TEAM := 2YE6RDKXDW
 override SIGN_REQUIREMENT := identifier "com.kevin.snap" and anchor apple generic and certificate leaf[subject.OU] = "$(SIGN_TEAM)" and certificate leaf[subject.CN] = "Apple Development: Kevin Arifin (9D2HDH9PJG)"
 
 .PHONY: build install run clean icon
 
 build:
-	@security find-identity -v -p codesigning | grep -Eq '^[[:space:]]*[0-9]+\) $(SIGN_ID) "Apple Development:[^"]+"$$' || \
-		{ echo 'Snap needs the pinned Apple Development identity on Winstain.' >&2; exit 1; }
 	mkdir -p $(APP)/Contents/MacOS
 	swiftc -O -target arm64-apple-macos13 -o build/Snap-arm64 Sources/*.swift
 	swiftc -O -target x86_64-apple-macos13 -o build/Snap-x86_64 Sources/*.swift
@@ -17,7 +14,7 @@ build:
 	cp Info.plist $(APP)/Contents/Info.plist
 	mkdir -p $(APP)/Contents/Resources
 	cp Assets/AppIcon.icns $(APP)/Contents/Resources/
-	codesign --force --sign "$(SIGN_ID)" --timestamp=none --options runtime $(APP)
+	"$(SIGN)" sign-code --runtime "$(APP)"
 	codesign --verify --strict -R='$(SIGN_REQUIREMENT)' $(APP)
 
 install:

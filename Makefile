@@ -1,6 +1,6 @@
 APP := build/Snap.app
 
-override SIGN := $(HOME)/code/steward/jobs/ios-build/run
+override SIGN := $(HOME)/.local/bin/deliver
 override SIGN_TEAM := 2YE6RDKXDW
 override SIGN_REQUIREMENT := identifier "com.kevin.snap" and anchor apple generic and certificate leaf[subject.OU] = "$(SIGN_TEAM)" and certificate leaf[subject.CN] = "Apple Development: Kevin Arifin (9D2HDH9PJG)"
 
@@ -14,7 +14,7 @@ build:
 	cp Info.plist $(APP)/Contents/Info.plist
 	mkdir -p $(APP)/Contents/Resources
 	cp Assets/AppIcon.icns $(APP)/Contents/Resources/
-	"$(SIGN)" sign-code --runtime "$(APP)"
+	"$(SIGN)" sign com.kevin.snap "$(APP)" --runtime
 	codesign --verify --strict -R='$(SIGN_REQUIREMENT)' $(APP)
 
 install:
